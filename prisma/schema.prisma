@@ -1,0 +1,45 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          String         @default("MEMBER") // "MEMBER" | "ADMIN"
+  spaceBookings SpaceBooking[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Resource {
+  id            String         @id @default(uuid())
+  name          String
+  type          String         // "ROOM" | "DESK"
+  capacity      Int
+  location      String
+  status        String         @default("AVAILABLE") // "AVAILABLE" | "MAINTENANCE"
+  spaceBookings SpaceBooking[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model SpaceBooking {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  startTime  DateTime // UTC DateTime
+  endTime    DateTime // UTC DateTime
+  status     String   @default("PENDING") // "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED"
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([startTime, endTime])
+}
